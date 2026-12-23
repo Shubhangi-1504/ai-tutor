@@ -1,0 +1,15 @@
+
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+
+# Ignore generated PDF processing data
+data/*
+!data/images.json
+
+# Environment secrets
+.env
+.env.*
+!.env.example
+Sound.pdf
