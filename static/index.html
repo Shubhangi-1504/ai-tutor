@@ -1,213 +1,801 @@
 
-<!doctype html>
-<html>
+<!DOCTYPE html>
+<html lang="en">
 <head>
-  <meta charset="utf-8">
-  <title>AI Tutor</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Tutor — Your Study Buddy</title>
 
-  <style>
-    body {
-      font-family: sans-serif;
-      max-width: 720px;
-      margin: 2rem auto;
-      padding: 0 1rem;
-    }
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-    #log {
-      border: 1px solid #ccc;
-      min-height: 300px;
-      max-height: 55vh;
-      overflow-y: auto;
-      padding: .5rem;
-    }
+    <style>
+        :root {
+            --cream: #fff4d6;
+            --lime: #b8f36b;
+            --purple: #b9a2ff;
+            --coral: #ff9b85;
+            --yellow: #ffd84d;
+            --black: #171717;
+            --white: #ffffff;
+            --border: 2.5px solid var(--black);
+            --shadow: 5px 5px 0 var(--black);
+        }
 
-    .u {
-      color: #036;
-      margin: .5rem 0;
-    }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
 
-    .a {
-      background: #f4f4f4;
-      padding: .5rem;
-      margin: .5rem 0;
-      white-space: pre-wrap;
-    }
+        body {
+            background: var(--cream);
+            color: var(--black);
+            font-family: 'Space Grotesk', sans-serif;
+            min-height: 100vh;
+            padding: 30px 20px;
+        }
 
-    img {
-      max-width: 100%;
-      max-height: 260px;
-      display: block;
-      margin-top: .5rem;
-    }
+        button, input {
+            font: inherit;
+        }
 
-    .err {
-      color: #b00;
-    }
-  </style>
+        button {
+            cursor: pointer;
+        }
+
+        .app {
+            max-width: 1050px;
+            margin: auto;
+        }
+
+        /* HEADER */
+
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 45px;
+            gap: 15px;
+        }
+
+        .logo {
+            font-size: 27px;
+            font-weight: 700;
+            letter-spacing: -1.5px;
+        }
+
+        .logo span {
+            background: var(--lime);
+            border: var(--border);
+            padding: 3px 8px;
+            display: inline-block;
+            transform: rotate(-3deg);
+        }
+
+        .nav-tag {
+            background: var(--white);
+            border: var(--border);
+            box-shadow: 3px 3px 0 var(--black);
+            padding: 9px 14px;
+            font-family: 'DM Mono', monospace;
+            font-size: 11px;
+            font-weight: 500;
+        }
+
+        /* HERO */
+
+        .hero {
+            margin-bottom: 35px;
+            position: relative;
+        }
+
+        .eyebrow {
+            display: inline-block;
+            background: var(--coral);
+            border: var(--border);
+            padding: 7px 12px;
+            font-family: 'DM Mono', monospace;
+            font-size: 11px;
+            font-weight: bold;
+            margin-bottom: 18px;
+            transform: rotate(-2deg);
+        }
+
+        .hero h1 {
+            font-size: clamp(38px, 7vw, 70px);
+            line-height: 1.02;
+            letter-spacing: -4px;
+            max-width: 750px;
+        }
+
+        .hero h1 span {
+            background: var(--yellow);
+            padding: 0 8px;
+            border: 2px solid var(--black);
+            display: inline-block;
+            transform: rotate(-1deg);
+        }
+
+        .hero p {
+            font-size: 16px;
+            margin-top: 18px;
+            max-width: 530px;
+            line-height: 1.7;
+        }
+
+        .star {
+            position: absolute;
+            right: 12%;
+            top: 10px;
+            font-size: 55px;
+            transform: rotate(12deg);
+        }
+
+        /* MAIN GRID */
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 0.85fr 1.5fr;
+            gap: 25px;
+            align-items: start;
+        }
+
+        .panel {
+            border: var(--border);
+            box-shadow: var(--shadow);
+            padding: 22px;
+            border-radius: 8px;
+        }
+
+        /* UPLOAD */
+
+        .upload-panel {
+            background: var(--lime);
+        }
+
+        .section-label {
+            font-family: 'DM Mono', monospace;
+            font-size: 11px;
+            font-weight: bold;
+            margin-bottom: 14px;
+            display: block;
+        }
+
+        .upload-panel h2 {
+            font-size: 26px;
+            line-height: 1.1;
+            margin-bottom: 10px;
+        }
+
+        .upload-panel p {
+            font-size: 14px;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .upload-box {
+            background: var(--white);
+            border: 2px dashed var(--black);
+            padding: 22px 12px;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .upload-icon {
+            font-size: 37px;
+            margin-bottom: 8px;
+        }
+
+        .upload-box strong {
+            display: block;
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+
+        .upload-box small {
+            font-size: 11px;
+            color: #555;
+        }
+
+        input[type="file"] {
+            width: 100%;
+            margin-top: 14px;
+            font-size: 11px;
+        }
+
+        .primary-btn {
+            width: 100%;
+            background: var(--black);
+            color: var(--white);
+            border: 2px solid var(--black);
+            padding: 13px;
+            font-weight: 700;
+            transition: 0.15s;
+        }
+
+        .primary-btn:hover:not(:disabled) {
+            background: var(--yellow);
+            color: var(--black);
+            box-shadow: 3px 3px 0 var(--black);
+            transform: translate(-2px, -2px);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .status {
+            margin-top: 15px;
+            padding: 10px;
+            background: var(--white);
+            border: 2px solid var(--black);
+            font-size: 12px;
+            line-height: 1.5;
+            overflow-wrap: anywhere;
+        }
+
+        .status.error {
+            background: #ffe0dc;
+            color: #8d2016;
+        }
+
+        /* CHAT */
+
+        .chat-panel {
+            background: var(--purple);
+        }
+
+        .chat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .chat-title {
+            font-size: 23px;
+            font-weight: 700;
+        }
+
+        .online-tag {
+            background: var(--lime);
+            border: 2px solid var(--black);
+            padding: 6px 9px;
+            font-size: 10px;
+            font-family: 'DM Mono', monospace;
+            font-weight: bold;
+        }
+
+        /* CHAT LOG */
+
+        #log {
+            background: var(--white);
+            border: var(--border);
+            min-height: 330px;
+            max-height: 470px;
+            overflow-y: auto;
+            padding: 17px;
+        }
+
+        .welcome {
+            text-align: center;
+            padding: 35px 10px;
+        }
+
+        .welcome-icon {
+            font-size: 55px;
+            margin-bottom: 12px;
+        }
+
+        .welcome h3 {
+            font-size: 20px;
+            margin-bottom: 8px;
+        }
+
+        .welcome p {
+            font-size: 13px;
+            color: #555;
+            line-height: 1.6;
+        }
+
+        .message {
+            margin: 13px 0;
+            max-width: 90%;
+        }
+
+        .message-label {
+            font-family: 'DM Mono', monospace;
+            font-size: 10px;
+            font-weight: bold;
+            margin-bottom: 6px;
+        }
+
+        .bubble {
+            padding: 12px 14px;
+            border: 2px solid var(--black);
+            box-shadow: 3px 3px 0 var(--black);
+            line-height: 1.6;
+            font-size: 14px;
+            overflow-wrap: anywhere;
+            white-space: pre-wrap;
+        }
+
+        .user-message {
+            margin-left: auto;
+        }
+
+        .user-message .bubble {
+            background: var(--coral);
+        }
+
+        .ai-message .bubble {
+            background: var(--cream);
+        }
+
+        .message img {
+            display: block;
+            max-width: 100%;
+            max-height: 250px;
+            object-fit: contain;
+            margin-top: 12px;
+            border: 2px solid var(--black);
+            background: white;
+        }
+
+        .image-caption {
+            font-family: 'DM Mono', monospace;
+            font-size: 11px;
+            margin-top: 7px;
+        }
+
+        .sources {
+            margin-top: 12px;
+            font-size: 11px;
+            font-family: 'DM Mono', monospace;
+            border-top: 1px solid #aaa;
+            padding-top: 8px;
+        }
+
+        .error-text {
+            color: #b42318;
+            font-weight: bold;
+        }
+
+        /* QUESTION INPUT */
+
+        .chat-input-area {
+            display: flex;
+            gap: 9px;
+            margin-top: 15px;
+        }
+
+        #q {
+            flex: 1;
+            min-width: 0;
+            border: var(--border);
+            background: var(--white);
+            padding: 13px;
+            outline: none;
+        }
+
+        #q:focus {
+            box-shadow: 3px 3px 0 var(--black);
+        }
+
+        #go {
+            background: var(--yellow);
+            border: var(--border);
+            padding: 0 20px;
+            font-weight: 700;
+            box-shadow: 3px 3px 0 var(--black);
+            transition: 0.15s;
+        }
+
+        #go:hover:not(:disabled) {
+            transform: translate(2px, 2px);
+            box-shadow: 1px 1px 0 var(--black);
+        }
+
+        /* FOOTER */
+
+        footer {
+            margin-top: 40px;
+            border-top: 2px solid var(--black);
+            padding-top: 15px;
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            font-family: 'DM Mono', monospace;
+            font-size: 10px;
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 750px) {
+            body {
+                padding: 20px 14px;
+            }
+
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .navbar {
+                margin-bottom: 35px;
+            }
+
+            .hero h1 {
+                letter-spacing: -2px;
+            }
+
+            .star {
+                right: 3%;
+                top: 0;
+                font-size: 35px;
+            }
+
+            #log {
+                min-height: 280px;
+            }
+        }
+
+        @media (max-width: 420px) {
+            .nav-tag {
+                font-size: 9px;
+            }
+
+            .chat-input-area {
+                flex-direction: column;
+            }
+
+            #go {
+                padding: 12px;
+            }
+
+            footer {
+                flex-direction: column;
+            }
+        }
+    </style>
 </head>
 
 <body>
+<div class="app">
 
-  <h2>AI Tutor</h2>
+    <header class="navbar">
+        <div class="logo">AI<span>TUTOR.</span></div>
+        <div class="nav-tag">✦ YOUR STUDY BUDDY</div>
+    </header>
 
-  <p>
-    <input type="file" id="f" accept="application/pdf">
-    <button id="up">Upload</button>
-    <span id="st"></span>
-  </p>
+    <section class="hero">
+        <div class="eyebrow">✦ LEARN SOMETHING NEW TODAY</div>
 
-  <div id="log"></div>
+        <div class="star">✳</div>
 
-  <p>
-    <input id="q" size="60"
-      placeholder="Ask a question..." disabled>
+        <h1>
+            STUDY SMART.<br>
+            <span>ASK ANYTHING.</span>
+        </h1>
 
-    <button id="go" disabled>Send</button>
-  </p>
+        <p>
+            Your personal AI study companion.
+            Upload your chapter, ask questions and understand
+            difficult concepts one step at a time.
+        </p>
+    </section>
+
+    <main class="main-grid">
+
+        <!-- PDF UPLOAD -->
+        <section class="panel upload-panel">
+
+            <span class="section-label">01 / YOUR STUDY MATERIAL</span>
+
+            <h2>Let's open your chapter!</h2>
+
+            <p>
+                Upload a PDF and I'll read through it
+                to help you understand what's inside.
+            </p>
+
+            <div class="upload-box">
+                <div class="upload-icon">📚</div>
+                <strong>Your chapter goes here</strong>
+                <small>PDF files only</small>
+
+                <input
+                    type="file"
+                    id="f"
+                    accept="application/pdf"
+                >
+            </div>
+
+            <button class="primary-btn" id="up">
+                UPLOAD CHAPTER ↗
+            </button>
+
+            <div class="status" id="st" aria-live="polite">
+                Waiting for your PDF...
+            </div>
+
+        </section>
+
+        <!-- CHAT -->
+        <section class="panel chat-panel">
+
+            <div class="chat-header">
+                <div>
+                    <span class="section-label">02 / LET'S TALK</span>
+                    <div class="chat-title">Your AI Tutor</div>
+                </div>
+
+                <div class="online-tag">● READY</div>
+            </div>
+
+            <div id="log" aria-live="polite">
+                <div class="welcome" id="welcome">
+                    <div class="welcome-icon">🤖</div>
+                    <h3>Hey there, learner!</h3>
+                    <p>
+                        I'm ready when you are.<br>
+                        Upload your chapter first, then ask me anything.
+                    </p>
+                </div>
+            </div>
+
+            <div class="chat-input-area">
+                <input
+                    id="q"
+                    type="text"
+                    placeholder="Ask me something..."
+                    disabled
+                    autocomplete="off"
+                >
+
+                <button id="go" disabled>
+                    SEND ↗
+                </button>
+            </div>
+
+        </section>
+
+    </main>
+
+    <footer>
+        <span>MADE FOR CURIOUS MINDS.</span>
+        <span>POWERED BY RAG + OLLAMA</span>
+    </footer>
+
+</div>
 
 <script>
+    let topic = null;
 
-let topic = null;
+    const $ = id => document.getElementById(id);
+    const log = $('log');
 
-const $ = id => document.getElementById(id);
+    // Add a message safely using textContent.
+    function addMessage(role, text, image = null, sources = []) {
 
-const log = $('log');
+        const welcome = $('welcome');
+        if (welcome) {
+            welcome.remove();
+        }
 
-function add(cls, html) {
-  const d = document.createElement('div');
+        const message = document.createElement('div');
+        message.className = `message ${role}-message`;
 
-  d.className = cls;
-  d.innerHTML = html;
+        const label = document.createElement('div');
+        label.className = 'message-label';
+        label.textContent = role === 'user' ? 'YOU ✦' : 'AI TUTOR ✦';
 
-  log.appendChild(d);
-  log.scrollTop = log.scrollHeight;
+        const bubble = document.createElement('div');
+        bubble.className = 'bubble';
+        bubble.textContent = text;
 
-  return d;
-}
+        message.appendChild(label);
+        message.appendChild(bubble);
 
-// Escape model output before inserting it into HTML.
-const esc = s => s.replace(/[&<>"]/g, c =>
-  ({
-    '&': '&amp;',
-    '<': '&lt;',
-    '>': '&gt;',
-    '"': '&quot;'
-  }[c])
-);
+        if (image && image.url) {
+            const img = document.createElement('img');
+            img.src = image.url;
+            img.alt = image.title || 'Retrieved study diagram';
+            img.loading = 'lazy';
 
+            bubble.appendChild(img);
 
-$('up').onclick = async () => {
+            const caption = document.createElement('div');
+            caption.className = 'image-caption';
+            caption.textContent = image.title || 'Related study image';
 
-  const f = $('f').files[0];
+            bubble.appendChild(caption);
+        }
 
-  if (!f) {
-    $('st').textContent = 'Choose a PDF first';
-    return;
-  }
+        if (sources && sources.length > 0) {
+            const sourceBox = document.createElement('div');
+            sourceBox.className = 'sources';
 
-  $('up').disabled = true;
+            sourceBox.textContent = 'SOURCES: ' + sources.map(source => {
+                return `Page ${source.pages.join(', ')}`;
+            }).join(' · ');
 
-  $('st').textContent =
-    'Processing... (embedding chunks, can take a minute)';
+            bubble.appendChild(sourceBox);
+        }
 
-  const fd = new FormData();
+        message.appendChild(bubble);
+        log.appendChild(message);
 
-  fd.append('file', f);
+        log.scrollTop = log.scrollHeight;
 
-  try {
-
-    const r = await fetch('/upload', {
-      method: 'POST',
-      body: fd
-    });
-
-    const j = await r.json();
-
-    if (!r.ok) throw new Error(j.detail || r.status);
-
-    topic = j.topicId;
-
-    $('st').textContent =
-      `Ready: ${j.pages} pages, ${j.chunks} chunks`;
-
-    $('q').disabled = $('go').disabled = false;
-
-  } catch (e) {
-
-    $('st').innerHTML =
-      '<span class="err">' + esc(e.message) + '</span>';
-
-  }
-
-  $('up').disabled = false;
-
-};
-
-
-async function send() {
-
-  const q = $('q').value.trim();
-
-  if (!q || !topic) return;
-
-  $('q').value = '';
-  $('go').disabled = true;
-
-  add('u', '<b>You:</b> ' + esc(q));
-
-  const w = add('a', 'Thinking...');
-
-  try {
-
-    const r = await fetch('/chat', {
-      method: 'POST',
-
-      headers: {
-        'Content-Type': 'application/json'
-      },
-
-      body: JSON.stringify({
-        topicId: topic,
-        question: q
-      })
-    });
-
-    const j = await r.json();
-
-    if (!r.ok) {
-      throw new Error(
-        typeof j.detail === 'string'
-          ? j.detail
-          : 'Invalid request'
-      );
+        return bubble;
     }
 
-    w.innerHTML = esc(j.answer) + (j.image
-      ? `<img src="${j.image.url}"
-          alt="${esc(j.image.title)}">
-         <small>${esc(j.image.title)}</small>`
-      : '');
+    // Upload PDF
+    $('up').onclick = async () => {
 
-  } catch (e) {
+        const file = $('f').files[0];
 
-    w.innerHTML =
-      '<span class="err">Error: ' +
-      esc(e.message) +
-      '</span>';
+        if (!file) {
+            $('st').textContent = 'Please choose a PDF first.';
+            $('st').classList.add('error');
+            return;
+        }
 
-  }
+        if (!file.name.toLowerCase().endsWith('.pdf')) {
+            $('st').textContent = 'Please select a PDF file.';
+            $('st').classList.add('error');
+            return;
+        }
 
-  $('go').disabled = false;
+        $('up').disabled = true;
+        $('st').classList.remove('error');
+        $('st').textContent = 'Processing your chapter... Please wait.';
 
-}
+        $('q').disabled = true;
+        $('go').disabled = true;
 
+        const fd = new FormData();
+        fd.append('file', file);
 
-$('go').onclick = send;
+        try {
 
-$('q').onkeydown = e => {
-  if (e.key === 'Enter') send();
-};
+            const response = await fetch('/upload', {
+                method: 'POST',
+                body: fd
+            });
 
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.detail || 'Upload failed');
+            }
+
+            topic = data.topicId;
+
+            $('st').textContent =
+                `✓ Ready! ${data.pages} pages and ${data.chunks} chunks processed.`;
+
+            $('q').disabled = false;
+            $('go').disabled = false;
+            $('q').focus();
+
+        } catch (error) {
+
+            topic = null;
+
+            $('st').textContent = 'Error: ' + error.message;
+            $('st').classList.add('error');
+
+        } finally {
+            $('up').disabled = false;
+        }
+    };
+
+    // Send question to AI
+    async function send() {
+
+        const question = $('q').value.trim();
+
+        if (!question || !topic) return;
+
+        $('q').value = '';
+
+        $('go').disabled = true;
+        $('q').disabled = true;
+
+        addMessage('user', question);
+
+        const thinkingBubble = addMessage(
+            'ai',
+            'Thinking... Let me look through your chapter.'
+        );
+
+        try {
+
+            const response = await fetch('/chat', {
+                method: 'POST',
+
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+
+                body: JSON.stringify({
+                    topicId: topic,
+                    question: question
+                })
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(
+                    typeof data.detail === 'string'
+                        ? data.detail
+                        : 'Something went wrong.'
+                );
+            }
+
+            // Replace thinking message with actual answer.
+            thinkingBubble.textContent = data.answer;
+
+            // Add retrieved image if available.
+            if (data.image && data.image.url) {
+
+                const img = document.createElement('img');
+
+                img.src = data.image.url;
+                img.alt = data.image.title || 'Related diagram';
+                img.loading = 'lazy';
+
+                thinkingBubble.appendChild(img);
+
+                const caption = document.createElement('div');
+                caption.className = 'image-caption';
+                caption.textContent = data.image.title || 'Related image';
+
+                thinkingBubble.appendChild(caption);
+            }
+
+            // Display source pages.
+            if (data.sources && data.sources.length > 0) {
+
+                const sourceBox = document.createElement('div');
+                sourceBox.className = 'sources';
+
+                sourceBox.textContent = 'SOURCES: ' +
+                    data.sources.map(source =>
+                        `Page ${source.pages.join(', ')}`
+                    ).join(' · ');
+
+                thinkingBubble.appendChild(sourceBox);
+            }
+
+        } catch (error) {
+
+            thinkingBubble.textContent = 'Error: ' + error.message;
+            thinkingBubble.classList.add('error-text');
+
+        } finally {
+
+            $('go').disabled = false;
+            $('q').disabled = false;
+            $('q').focus();
+
+            log.scrollTop = log.scrollHeight;
+        }
+    }
+
+    $('go').onclick = send;
+
+    $('q').onkeydown = event => {
+        if (event.key === 'Enter') {
+            send();
+        }
+    };
 </script>
 
 </body>
